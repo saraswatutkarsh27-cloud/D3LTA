@@ -123,7 +123,24 @@ async function request<T>(
     ...options,
   });
 
-  const data = await res.json();
+  let data: unknown;
+  const contentType = res.headers.get("content-type") || "";
+
+  if (contentType.includes("application/json")) {
+    data = await res.json();
+  } else {
+    // Handle non-JSON responses (e.g. proxy error pages, plain text errors)
+    const text = await res.text();
+    if (!res.ok) {
+      throw new Error(text || `REQUEST_FAILED_${res.status}`);
+    }
+    // If response is ok but not JSON, try parsing anyway as fallback
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
 
   if (!res.ok) {
     const err = data as ApiError;
