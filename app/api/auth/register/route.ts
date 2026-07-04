@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import dbConnect from "@/lib/db";
-import { User } from "@/models/Schemas";
+import dbConnect from "../../../../lib/db";
+import { User } from "../../../../models/Schemas";
 
 interface RegisterBody {
   email?: string;
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Hash password
+    // Hash password with bcryptjs (salt rounds: 10)
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password!, salt);
     console.log("[AUTH:REGISTER] Password hashed successfully.");

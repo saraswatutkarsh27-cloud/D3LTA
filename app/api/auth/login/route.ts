@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import dbConnect from "@/lib/db";
-import { User } from "@/models/Schemas";
+import dbConnect from "../../../../lib/db";
+import { User } from "../../../../models/Schemas";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Compare passwords
+    // Compare passwords using bcryptjs
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       console.log(`[AUTH:LOGIN] Password mismatch for user: ${user._id}`);
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate JWT
+    // Generate JWT tracking user ID and current team ID
     const tokenPayload = {
       userId: user._id.toString(),
       teamId: user.teamId?.toString() ?? null,
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
 
     console.log(`[AUTH:LOGIN] Login successful for user: ${user._id}`);
 
-    // Build response with HTTP-only cookie
+    // Build response with HTTP-only, SameSite=Strict session cookie
     const response = NextResponse.json(
       {
         success: true,
