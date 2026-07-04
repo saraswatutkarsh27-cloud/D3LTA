@@ -1,74 +1,5 @@
-import { Github, ArrowRight, BookOpen, GitFork, Swords, Shield, Terminal, Cpu, GitCommit } from "lucide-react";
-
-function NavBar() {
-  return (
-    <nav className="sticky top-0 z-50 bg-[#F4F4F0] border-b-4 border-black">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
-          {/* Logo */}
-          <a href="/" className="group">
-            <h1 className="text-xl sm:text-2xl tracking-tighter text-black group-hover:opacity-70 transition-opacity">
-              D3LTA<span className="text-[#00F0FF]">_</span>F0RK
-            </h1>
-          </a>
-
-          {/* Desktop Nav Links */}
-          <div className="hidden md:flex items-center gap-8">
-            {[
-              { label: "THE CONCEPT", href: "#concept" },
-              { label: "TIMELINE", href: "#timeline" },
-              { label: "RULES", href: "#rules" },
-            ].map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-sm font-bold tracking-widest text-black hover:text-[#00F0FF] transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="/auth"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-[#00F0FF] text-black font-bold text-sm tracking-widest border-4 border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all"
-            >
-              <GitFork className="h-4 w-4" />
-              FORK TEMPLATE
-            </a>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <details className="md:hidden group">
-            <summary className="flex items-center gap-2 px-4 py-3 text-sm font-bold tracking-widest border-4 border-black bg-white cursor-pointer list-none hover:bg-[#00F0FF] transition-colors">
-              MENU
-            </summary>
-            <div className="absolute top-full left-0 right-0 bg-[#F4F4F0] border-b-4 border-black z-50 flex flex-col">
-              {[
-                { label: "THE CONCEPT", href: "#concept" },
-                { label: "TIMELINE", href: "#timeline" },
-                { label: "RULES", href: "#rules" },
-              ].map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="px-6 py-4 text-sm font-bold tracking-widest border-t-4 border-black hover:bg-[#00F0FF] transition-colors"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <a
-                href="/auth"
-                className="flex items-center gap-2 px-6 py-4 bg-[#00F0FF] text-black font-bold text-sm tracking-widest border-t-4 border-black hover:bg-black hover:text-white transition-colors"
-              >
-                <GitFork className="h-4 w-4" />
-                FORK TEMPLATE
-              </a>
-            </div>
-          </details>
-        </div>
-      </div>
-    </nav>
-  );
-}
+import { ArrowRight, BookOpen, GitFork, Swords, Shield, Terminal, Cpu, GitCommit } from "lucide-react";
+import { Link } from "react-router";
 
 function Hero() {
   return (
@@ -92,20 +23,20 @@ function Hero() {
           </p>
 
           <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row gap-4">
-            <a
-              href="/auth"
+            <Link
+              to="/dashboard/submit"
               className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#00F0FF] text-black font-bold text-sm sm:text-base tracking-widest border-4 border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all"
             >
               SUBMIT ROUND 1 PROPOSAL
               <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-            </a>
-            <a
-              href="#concept"
+            </Link>
+            <Link
+              to="/starter-kits"
               className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-white text-black font-mono font-bold text-sm sm:text-base tracking-wider border-4 border-black hover:bg-black hover:text-white hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all"
             >
               <BookOpen className="h-5 w-5" />
               EXPLORE STARTER KITS
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -325,58 +256,13 @@ function Rules() {
   );
 }
 
-function FooterSection() {
-  return (
-    <footer className="bg-black text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <h4 className="text-sm font-black tracking-tighter text-white">
-              D3LTA<span className="text-[#00F0FF]">_</span>F0RK
-            </h4>
-            <span className="text-[10px] font-mono text-white/40 tracking-widest hidden sm:inline">
-              // ALL RIGHTS RESERVED 2026
-            </span>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/60 hover:text-[#00F0FF] transition-colors"
-            >
-              <Github className="h-6 w-6" />
-            </a>
-            <a
-              href="/auth"
-              className="text-xs font-mono text-white/60 hover:text-white underline underline-offset-4 transition-colors"
-            >
-              SIGN IN
-            </a>
-          </div>
-        </div>
-
-        {/* Mobile copyright */}
-        <p className="mt-6 text-[10px] font-mono text-white/30 tracking-widest text-center sm:hidden">
-          // ALL RIGHTS RESERVED 2026
-        </p>
-      </div>
-    </footer>
-  );
-}
-
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-[#F4F4F0]">
-      <NavBar />
-      <main>
-        <Hero />
-        <Formula />
-        <Timeline />
-        <Rules />
-      </main>
-      <FooterSection />
-    </div>
+    <>
+      <Hero />
+      <Formula />
+      <Timeline />
+      <Rules />
+    </>
   );
 }
