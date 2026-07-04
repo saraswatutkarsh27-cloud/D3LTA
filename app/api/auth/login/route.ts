@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import dbConnect from "../../../../lib/db";
 import { User } from "../../../../models/Schemas";
 
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET: string = process.env.JWT_SECRET ?? "";
 if (!JWT_SECRET) {
   throw new Error(
     "Missing JWT_SECRET environment variable. Set it in your .env.local file.",

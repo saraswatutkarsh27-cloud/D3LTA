@@ -1,40 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import crypto from "crypto";
-import dbConnect from "@/lib/db";
-import { Team, User } from "@/models/Schemas";
-
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error("Missing JWT_SECRET environment variable.");
-}
+import dbConnect from "../../../../lib/db";
+import { parseSessionToken } from "../../../../lib/auth";
+import { generateInviteToken } from "../../../../lib/invite";
+import { Team, User } from "../../../../models/Schemas";
+import mongoose from "mongoose";
 
 interface CreateTeamBody {
   name?: string;
   repoUrl?: string;
-}
-
-function generateInviteToken(): string {
-  const randomBytes = crypto.randomBytes(3); // 3 bytes = 6 hex chars
-  const hex = randomBytes.toString("hex").toUpperCase();
-  return `D3LTA-${hex}`;
-}
-
-function parseSessionToken(
-  request: NextRequest,
-): { userId: string; teamId: string | null } | null {
-  const token = request.cookies.get("session")?.value;
-  if (!token) return null;
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as {
-      userId: string;
-      teamId: string | null;
-    };
-    return decoded;
-  } catch {
-    return null;
-  }
 }
 
 export async function POST(request: NextRequest) {
@@ -50,6 +23,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: "UNAUTHORIZED", message: "AUTHENTICATION REQUIRED. PLEASE LOG IN." },
         { status: 401 },
+      );
+    }
+
+    // Check if user already belongs to a team
+    const currentUser = await User.findById(session.userId);
+    if (!currentUser) {
+      return NextResponse.json(
+        { error: "NOT_FOUND", message: "USER ACCOUNT NOT FOUND." },
+        { status: 404 },
+      );
+    }
+
+    if (currentUser.teamId) {
+      console.log(`[TEAM:CREATE] User ${session.userId} is already on team ${currentUser.teamId}.`);
+      return NextResponse.json(
+        {
+          error: "CONFLICT",
+          message: "YOU ARE ALREADY ON A TEAM. LEAVE YOUR CURRENT TEAM FIRST.",
+        },
+        { status: 409 },
       );
     }
 
@@ -80,48 +73,66 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate unique invite token
+    // Generate unique invite token (format: D3LTA-[A-Z0-9]{6})
     const inviteToken = generateInviteToken();
 
-    // Create team and update user in a transaction-like sequence
-    const team = await Team.create({
-      name: name.trim(),
-      repoUrl: repoUrl.trim(),
-      track: "Next.js Desktop App",
-      inviteToken,
-      members: [session.userId],
-    });
+    // Execute team creation and captain assignment in a transaction
+    const mongooseConnection = mongoose.connection;
+    const dbSession = await mongooseConnection.startSession();
+    dbSession.startTransaction();
 
-    // Update the captain's user record
-    await User.findByIdAndUpdate(session.userId, {
-      teamId: team._id,
-      role: "CAPTAIN",
-    });
+    try {
+      const [team] = await Team.create(
+        [
+          {
+            name: name.trim(),
+            repoUrl: repoUrl.trim(),
+            track: "Next.js Desktop App",
+            inviteToken,
+            members: [session.userId],
+          },
+        ],
+        { session: dbSession },
+      );
 
-    console.log(
-      `[TEAM:CREATE] Team created successfully: ${team._id} (token: ${inviteToken})`,
-    );
+      await User.findByIdAndUpdate(
+        session.userId,
+        { teamId: team._id, role: "CAPTAIN" },
+        { session: dbSession },
+      );
 
-    return NextResponse.json(
-      {
-        success: true,
-        team: {
-          id: team._id.toString(),
-          name: team.name,
-          repoUrl: team.repoUrl,
-          track: team.track,
-          inviteToken: team.inviteToken,
-          memberCount: team.members.length,
+      await dbSession.commitTransaction();
+      console.log(
+        `[TEAM:CREATE] Team created successfully: ${team._id} (token: ${inviteToken})`,
+      );
+
+      await dbSession.endSession();
+
+      return NextResponse.json(
+        {
+          success: true,
+          team: {
+            id: team._id.toString(),
+            name: team.name,
+            repoUrl: team.repoUrl,
+            track: team.track,
+            inviteToken: team.inviteToken,
+            memberCount: team.members.length,
+          },
         },
-      },
-      { status: 201 },
-    );
+        { status: 201 },
+      );
+    } catch (txErr: unknown) {
+      await dbSession.abortTransaction();
+      await dbSession.endSession();
+      throw txErr; // re-thrown to outer catch
+    }
   } catch (err: unknown) {
     // Handle duplicate team name gracefully
     if (
       err instanceof Error &&
       "code" in err &&
-      (err as any).code === 11000
+      (err as Record<string, unknown>).code === 11000
     ) {
       console.log("[TEAM:CREATE] Duplicate team name rejected.");
       return NextResponse.json(

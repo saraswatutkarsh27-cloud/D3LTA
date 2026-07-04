@@ -1,32 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import dbConnect from "@/lib/db";
-import { Team, User } from "@/models/Schemas";
-
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error("Missing JWT_SECRET environment variable.");
-}
+import dbConnect from "../../../../lib/db";
+import { parseSessionToken } from "../../../../lib/auth";
+import { Team, User } from "../../../../models/Schemas";
 
 interface JoinTeamBody {
   inviteToken?: string;
-}
-
-function parseSessionToken(
-  request: NextRequest,
-): { userId: string; teamId: string | null } | null {
-  const token = request.cookies.get("session")?.value;
-  if (!token) return null;
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as {
-      userId: string;
-      teamId: string | null;
-    };
-    return decoded;
-  } catch {
-    return null;
-  }
 }
 
 export async function POST(request: NextRequest) {
@@ -85,12 +63,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Find team by invite token
+    // Find team by invite token (case-insensitive)
     const team = await Team.findOne({ inviteToken: inviteToken.trim().toUpperCase() });
     if (!team) {
       console.log(`[TEAM:JOIN] Invalid invite token: ${inviteToken}`);
       return NextResponse.json(
-        { error: "NOT_FOUND", message: "INVALID INVITE TOKEN. CHECK YOUR CODE AND TRY AGAIN." },
+        {
+          error: "NOT_FOUND",
+          message: "INVALID INVITE TOKEN. CHECK YOUR CODE AND TRY AGAIN.",
+        },
         { status: 404 },
       );
     }

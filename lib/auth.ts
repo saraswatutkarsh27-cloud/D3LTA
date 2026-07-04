@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET: string = process.env.JWT_SECRET ?? "";
 if (!JWT_SECRET) {
   throw new Error(
     "Missing JWT_SECRET environment variable. Set it in your .env.local file.",
@@ -26,7 +26,7 @@ export function parseSessionToken(request: NextRequest): SessionPayload | null {
   if (!token) return null;
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as SessionPayload;
+    const decoded = jwt.verify(token, JWT_SECRET) as unknown as SessionPayload;
     return decoded;
   } catch (err) {
     console.error("[AUTH] Invalid or expired session token:", err);

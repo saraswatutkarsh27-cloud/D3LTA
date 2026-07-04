@@ -96,14 +96,12 @@ const teamSchema = new Schema<ITeam>(
           ref: "User",
         },
       ],
-      validate: [
-        {
-          validator: function (this: ITeam, val: mongoose.Types.ObjectId[]) {
-            return val.length <= 4;
-          },
-          message: "TEAM SLOTS MAXED OUT",
+      validate: {
+        validator: function (val: mongoose.Types.ObjectId[]) {
+          return val.length <= 4;
         },
-      ],
+        message: "TEAM SLOTS MAXED OUT",
+      } as const,
     },
   },
   {

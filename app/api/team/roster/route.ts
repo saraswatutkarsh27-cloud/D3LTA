@@ -1,29 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import dbConnect from "@/lib/db";
-import { Team, User } from "@/models/Schemas";
-
-const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET) {
-  throw new Error("Missing JWT_SECRET environment variable.");
-}
-
-function parseSessionToken(
-  request: NextRequest,
-): { userId: string; teamId: string | null } | null {
-  const token = request.cookies.get("session")?.value;
-  if (!token) return null;
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET) as {
-      userId: string;
-      teamId: string | null;
-    };
-    return decoded;
-  } catch {
-    return null;
-  }
-}
+import dbConnect from "../../../../lib/db";
+import { parseSessionToken } from "../../../../lib/auth";
+import { Team, User, IUser } from "../../../../models/Schemas";
 
 export async function GET(request: NextRequest) {
   console.log("[TEAM:ROSTER] Roster fetch attempt received.");
@@ -62,10 +40,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Fetch team with populated member details
-    const team = await Team.findById(currentUser.teamId).populate(
-      "members",
-      "name role githubUsername email",
-    );
+    const team = await Team.findById(currentUser.teamId).populate<{
+      members: IUser[];
+    }>("members", "name role githubUsername email");
 
     if (!team) {
       return NextResponse.json(
@@ -85,7 +62,7 @@ export async function GET(request: NextRequest) {
           repoUrl: team.repoUrl,
           track: team.track,
           inviteToken: team.inviteToken,
-          members: team.members.map((member: any) => ({
+          members: team.members.map((member) => ({
             id: member._id.toString(),
             name: member.name,
             role: member.role,
