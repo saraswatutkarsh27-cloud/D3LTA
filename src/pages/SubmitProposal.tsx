@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router";
+import { useNavigate } from "react-router";
 import { ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, FileText, Github, Terminal, Shield, Cpu, Eye } from "lucide-react";
+import { submitProposal } from "@/lib/api";
 
 interface FormData {
   githubUrl: string;
@@ -91,9 +92,13 @@ function SectionIndicator({ current, total }: { current: number; total: number }
 }
 
 export default function SubmitProposal() {
+  const navigate = useNavigate();
   const [currentSection, setCurrentSection] = useState(0);
   const [showPreview, setShowPreview] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [referenceId, setReferenceId] = useState<string>("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [formData, setFormData] = useState<FormData>({
     githubUrl: "",
@@ -122,7 +127,6 @@ export default function SubmitProposal() {
 
   const validateSection = (section: number): boolean => {
     const newErrors: FormErrors = {};
-
     if (section === 0) {
       if (!formData.githubUrl.trim()) {
         newErrors.githubUrl = "GITHUB REPOSITORY URL IS REQUIRED";
@@ -150,7 +154,6 @@ export default function SubmitProposal() {
         newErrors.acceptLiveReview = "YOU MUST ACKNOWLEDGE THE LIVE REVIEW REQUIREMENT";
       }
     }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -166,9 +169,25 @@ export default function SubmitProposal() {
     setErrors({});
   };
 
-  const handleSubmit = () => {
-    if (validateSection(2)) {
+  const handleSubmit = async () => {
+    if (!validateSection(2)) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await submitProposal({
+        githubUrl: formData.githubUrl,
+        coreLogic: formData.coreLogic,
+        nativeFeatures: formData.nativeFeatures,
+        osBridges: formData.osBridges,
+        acceptCommitRule: formData.acceptCommitRule,
+        acceptLiveReview: formData.acceptLiveReview,
+      });
+      setReferenceId(res.id || `#D4-${Math.floor(1000 + Math.random() * 9000)}`);
       setSubmitted(true);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "SUBMISSION_FAILED");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -184,15 +203,15 @@ export default function SubmitProposal() {
             Your Round 1 Blueprint has been received. The editorial board will review your submission within 72 hours.
           </p>
           <p className="font-mono text-xs text-black/40 mb-8">
-            REFERENCE ID: #D4-{Math.floor(1000 + Math.random() * 9000)}
+            REFERENCE ID: {referenceId}
           </p>
-          <Link
-            to="/dashboard"
+          <button
+            onClick={() => navigate("/dashboard")}
             className="inline-flex items-center gap-3 px-8 py-4 bg-[#00F0FF] text-black font-bold text-sm tracking-widest border-4 border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all"
           >
             <ArrowLeft className="h-5 w-5" />
             BACK TO DASHBOARD
-          </Link>
+          </button>
         </div>
       </div>
     );
@@ -202,7 +221,7 @@ export default function SubmitProposal() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
       {/* Page Header */}
       <div className="mb-10">
-        <p className="text-xs font-mono text-black/40 tracking-widest mb-2">
+        <p className="text-[10px] font-mono text-black/40 tracking-widest mb-2">
           ROUND 1 // BLUEPRINT SUBMISSION
         </p>
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tighter text-black">
@@ -214,13 +233,29 @@ export default function SubmitProposal() {
         </p>
       </div>
 
+      {/* API Submit Error */}
+      {submitError && (
+        <div className="mb-8 border-4 border-[#FF1493] bg-[#FF1493]/10 p-4">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 text-[#FF1493] shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-bold tracking-wider text-[#FF1493] font-mono">
+                SUBMIT_ERROR
+              </p>
+              <p className="text-xs font-mono text-black/70 mt-1">
+                {"//"} {submitError}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid lg:grid-cols-5 gap-8">
         {/* Form Section */}
         <div className="lg:col-span-3">
-          {/* Section Indicator */}
           <SectionIndicator current={currentSection} total={3} />
 
-          {/* Section 1: Target Link & Core Scope */}
+          {/* Section 1 */}
           {currentSection === 0 && (
             <div className="border-4 border-black bg-white p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-6">
@@ -231,11 +266,9 @@ export default function SubmitProposal() {
                   TARGET LINK & CORE SCOPE
                 </h2>
               </div>
-
               <div className="space-y-6">
-                {/* GitHub URL */}
                 <div>
-                  <label className="block text-xs font-bold tracking-widest text-black/60 mb-2 font-mono">
+                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
                     FORKED GITHUB REPOSITORY URL
                   </label>
                   <input
@@ -254,10 +287,8 @@ export default function SubmitProposal() {
                     </p>
                   )}
                 </div>
-
-                {/* Core System Logic */}
                 <div>
-                  <label className="block text-xs font-bold tracking-widest text-black/60 mb-2 font-mono">
+                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
                     CORE SYSTEM LOGIC DESCRIPTION
                   </label>
                   <div className="relative">
@@ -265,7 +296,7 @@ export default function SubmitProposal() {
                       rows={8}
                       value={formData.coreLogic}
                       onChange={(e) => updateField("coreLogic", e.target.value)}
-                      placeholder="Describe the primary function of your forked repository. What does the original code do? What data does it process?"
+                      placeholder="Describe the primary function of your forked repository."
                       className={`w-full px-4 py-3 text-sm font-mono leading-relaxed border-4 bg-[#F4F4F0] text-black placeholder:text-black/30 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all resize-y min-h-[160px] ${
                         errors.coreLogic ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black"
                       }`}
@@ -285,7 +316,7 @@ export default function SubmitProposal() {
             </div>
           )}
 
-          {/* Section 2: Architectural Enhancements & Native OS Bridge */}
+          {/* Section 2 */}
           {currentSection === 1 && (
             <div className="border-4 border-black bg-white p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-6">
@@ -296,25 +327,19 @@ export default function SubmitProposal() {
                   ARCHITECTURAL ENHANCEMENTS & OS BRIDGE
                 </h2>
               </div>
-
               <div className="space-y-6">
-                {/* Native Features */}
                 <div>
-                  <label className="block text-xs font-bold tracking-widest text-black/60 mb-2 font-mono">
+                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
                     NATIVE DESKTOP FEATURES
                   </label>
                   <div className="relative">
                     <textarea
                       rows={6}
                       value={formData.nativeFeatures}
-                      onChange={(e) =>
-                        updateField("nativeFeatures", e.target.value)
-                      }
-                      placeholder="Describe the desktop-specific features you will implement (e.g., system tray integration, native notifications, file system access, background processes)"
+                      onChange={(e) => updateField("nativeFeatures", e.target.value)}
+                      placeholder="Describe the desktop-specific features you will implement."
                       className={`w-full px-4 py-3 text-sm font-mono leading-relaxed border-4 bg-[#F4F4F0] text-black placeholder:text-black/30 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all resize-y min-h-[160px] ${
-                        errors.nativeFeatures
-                          ? "border-[#FF1493] bg-[#FF1493]/5"
-                          : "border-black"
+                        errors.nativeFeatures ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black"
                       }`}
                     />
                     <div className="absolute bottom-3 right-3 text-[10px] font-mono text-black/30 tracking-wider">
@@ -328,10 +353,8 @@ export default function SubmitProposal() {
                     </p>
                   )}
                 </div>
-
-                {/* OS Bridge Integrations */}
                 <div>
-                  <label className="block text-xs font-bold tracking-widest text-black/60 mb-2 font-mono">
+                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
                     OS BRIDGE INTEGRATION PLAN
                   </label>
                   <div className="relative">
@@ -339,11 +362,9 @@ export default function SubmitProposal() {
                       rows={6}
                       value={formData.osBridges}
                       onChange={(e) => updateField("osBridges", e.target.value)}
-                      placeholder="Explain how you will bridge the web UI with native OS capabilities. Include specific APIs, IPC mechanisms, and libraries (e.g., Tauri commands, Electron IPC, shell access)"
+                      placeholder="Explain how you will bridge the web UI with native OS capabilities."
                       className={`w-full px-4 py-3 text-sm font-mono leading-relaxed border-4 bg-[#F4F4F0] text-black placeholder:text-black/30 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all resize-y min-h-[160px] ${
-                        errors.osBridges
-                          ? "border-[#FF1493] bg-[#FF1493]/5"
-                          : "border-black"
+                        errors.osBridges ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black"
                       }`}
                     />
                     <div className="absolute bottom-3 right-3 text-[10px] font-mono text-black/30 tracking-wider">
@@ -361,7 +382,7 @@ export default function SubmitProposal() {
             </div>
           )}
 
-          {/* Section 3: Vibe Coding Declaration */}
+          {/* Section 3 */}
           {currentSection === 2 && (
             <div className="border-4 border-black bg-white p-6 sm:p-8">
               <div className="flex items-center gap-3 mb-6">
@@ -372,87 +393,46 @@ export default function SubmitProposal() {
                   VIBE CODING DECLARATION
                 </h2>
               </div>
-
               <div className="space-y-6">
-                {/* Commit History Integrity Rule */}
-                <div
-                  className={`border-4 p-5 transition-all ${
-                    errors.acceptCommitRule
-                      ? "border-[#FF1493] bg-[#FF1493]/5"
-                      : "border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
-                  }`}
-                >
+                <div className={`border-4 p-5 transition-all ${errors.acceptCommitRule ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"}`}>
                   <label className="flex items-start gap-4 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formData.acceptCommitRule}
-                      onChange={(e) =>
-                        updateField("acceptCommitRule", e.target.checked)
-                      }
+                      onChange={(e) => updateField("acceptCommitRule", e.target.checked)}
                       className="mt-1 h-5 w-5 border-4 border-black bg-white checked:bg-[#00F0FF] focus:outline-none focus:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] accent-[#00F0FF]"
                     />
                     <div>
-                      <p className="text-sm font-bold tracking-tight text-black mb-1">
-                        COMMIT HISTORY INTEGRITY RULE
-                      </p>
+                      <p className="text-sm font-bold tracking-tight text-black mb-1">COMMIT HISTORY INTEGRITY RULE</p>
                       <p className="text-xs font-mono text-black/60 leading-relaxed">
-                        I acknowledge that all code generation must happen
-                        transparently through iterative prompt workflows,
-                        evidenced by an active Git history. Autonomous codebase
-                        generators that produce code in a single opaque commit
-                        are strictly prohibited.
+                        I acknowledge that all code generation must happen transparently through iterative prompt workflows, evidenced by an active Git history.
                       </p>
                     </div>
                   </label>
-                  {errors.acceptCommitRule && (
-                    <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono flex items-center gap-2">
-                      <AlertTriangle className="h-3 w-3" />
-                      {errors.acceptCommitRule}
-                    </p>
-                  )}
+                  {errors.acceptCommitRule && <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono">! {errors.acceptCommitRule}</p>}
                 </div>
-
-                {/* Live Compiler Code Review */}
-                <div
-                  className={`border-4 p-5 transition-all ${
-                    errors.acceptLiveReview
-                      ? "border-[#FF1493] bg-[#FF1493]/5"
-                      : "border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
-                  }`}
-                >
+                <div className={`border-4 p-5 transition-all ${errors.acceptLiveReview ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"}`}>
                   <label className="flex items-start gap-4 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formData.acceptLiveReview}
-                      onChange={(e) =>
-                        updateField("acceptLiveReview", e.target.checked)
-                      }
+                      onChange={(e) => updateField("acceptLiveReview", e.target.checked)}
                       className="mt-1 h-5 w-5 border-4 border-black bg-white checked:bg-[#00F0FF] focus:outline-none focus:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] accent-[#00F0FF]"
                     />
                     <div>
-                      <p className="text-sm font-bold tracking-tight text-black mb-1">
-                        LIVE COMPILER CODE REVIEW
-                      </p>
+                      <p className="text-sm font-bold tracking-tight text-black mb-1">LIVE COMPILER CODE REVIEW</p>
                       <p className="text-xs font-mono text-black/60 leading-relaxed">
-                        I acknowledge that judges will run an unpredictable live
-                        code review of my submission. If I cannot comprehensively
-                        explain the architecture of my system, my code loses
-                        validation. I must know my stack and be able to defend it.
+                        I acknowledge that judges will run an unpredictable live code review of my submission.
                       </p>
                     </div>
                   </label>
-                  {errors.acceptLiveReview && (
-                    <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono flex items-center gap-2">
-                      <AlertTriangle className="h-3 w-3" />
-                      {errors.acceptLiveReview}
-                    </p>
-                  )}
+                  {errors.acceptLiveReview && <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono">! {errors.acceptLiveReview}</p>}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Navigation Buttons */}
+          {/* Navigation */}
           <div className="flex items-center justify-between mt-6">
             <button
               onClick={handleBack}
@@ -462,28 +442,33 @@ export default function SubmitProposal() {
               <ArrowLeft className="h-4 w-4" />
               BACK
             </button>
-
             {currentSection < 2 ? (
               <button
                 onClick={handleNext}
                 className="inline-flex items-center gap-2 px-6 py-3 text-sm font-bold tracking-widest border-4 border-black bg-[#00F0FF] text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all"
               >
-                NEXT
-                <ArrowRight className="h-4 w-4" />
+                NEXT <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
               <button
                 onClick={handleSubmit}
-                className="inline-flex items-center gap-2 px-8 py-4 text-sm font-bold tracking-widest border-4 border-black bg-[#00F0FF] text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all"
+                disabled={submitting}
+                className="inline-flex items-center gap-2 px-8 py-4 text-sm font-bold tracking-widest border-4 border-black bg-[#00F0FF] text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all disabled:opacity-50"
               >
-                <CheckCircle2 className="h-5 w-5" />
-                SUBMIT PROPOSAL
+                {submitting ? (
+                  <span className="font-mono text-xs animate-pulse">FILING...</span>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-5 w-5" />
+                    SUBMIT PROPOSAL
+                  </>
+                )}
               </button>
             )}
           </div>
         </div>
 
-        {/* Right Panel: Markdown Preview */}
+        {/* Markdown Preview */}
         <div className="lg:col-span-2">
           <div className="lg:sticky lg:top-28">
             <button
@@ -495,14 +480,11 @@ export default function SubmitProposal() {
                 {showPreview ? "HIDE PREVIEW" : "SHOW PREVIEW"}
               </span>
             </button>
-
             <div className={`${showPreview ? "block" : "hidden"} lg:block`}>
               <div className="border-4 border-black bg-white">
                 <div className="border-b-4 border-black px-5 py-4 flex items-center gap-3">
                   <FileText className="h-5 w-5 text-black" />
-                  <h3 className="text-xs font-black tracking-tighter text-black">
-                    MARKDOWN OUTPUT PREVIEW
-                  </h3>
+                  <h3 className="text-xs font-black tracking-tighter text-black">MARKDOWN OUTPUT PREVIEW</h3>
                 </div>
                 <div className="p-5">
                   <pre className="text-xs font-mono leading-relaxed text-black/80 whitespace-pre-wrap overflow-x-auto max-h-[600px] overflow-y-auto">

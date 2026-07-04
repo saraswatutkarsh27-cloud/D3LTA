@@ -1,292 +1,255 @@
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { ArrowRight, AlertTriangle, Terminal, Github, User, Mail, Lock, CheckCircle2 } from "lucide-react";
+import { register, login } from "@/lib/api";
 
-import { useAuth } from "@/hooks/use-auth";
-import logo from "@/assets/logo.svg";
-import { ArrowRight, Loader2, Mail, UserX } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+type AuthMode = "login" | "register";
 
-interface AuthProps {
-  redirectAfterAuth?: string;
+interface FormState {
+  email: string;
+  password: string;
+  name: string;
+  githubUsername: string;
 }
 
-function Auth({ redirectAfterAuth }: AuthProps = {}) {
-  const { isLoading: authLoading, isAuthenticated, signIn } = useAuth();
+export default function AuthPage() {
   const navigate = useNavigate();
-  const [step, setStep] = useState<"signIn" | { email: string }>("signIn");
-  const [otp, setOtp] = useState("");
+  const [mode, setMode] = useState<AuthMode>("login");
+  const [form, setForm] = useState<FormState>({
+    email: "",
+    password: "",
+    name: "",
+    githubUsername: "",
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!authLoading && isAuthenticated) {
-      const redirect = redirectAfterAuth || "/";
-      navigate(redirect);
-    }
-  }, [authLoading, isAuthenticated, navigate, redirectAfterAuth]);
-  const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    try {
-      const formData = new FormData(event.currentTarget);
-      await signIn("email-otp", formData);
-      setStep({ email: formData.get("email") as string });
-      setIsLoading(false);
-    } catch (error) {
-      console.error("Email sign-in error:", error);
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Failed to send verification code. Please try again.",
-      );
-      setIsLoading(false);
-    }
+  const updateField = (field: keyof FormState, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (error) setError(null);
   };
 
-  const handleOtpSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setIsLoading(true);
     setError(null);
+    setSuccessMessage(null);
+
     try {
-      const formData = new FormData(event.currentTarget);
-      await signIn("email-otp", formData);
+      if (mode === "register") {
+        if (!form.name.trim()) throw new Error("NAME IS REQUIRED");
+        if (!form.githubUsername.trim()) throw new Error("GITHUB USERNAME IS REQUIRED");
 
-      console.log("signed in");
+        await register({
+          email: form.email,
+          password: form.password,
+          name: form.name,
+          githubUsername: form.githubUsername,
+        });
 
-      const redirect = redirectAfterAuth || "/";
-      navigate(redirect);
-    } catch (error) {
-      console.error("OTP verification error:", error);
-
-      setError("The verification code you entered is incorrect.");
-      setIsLoading(false);
-
-      setOtp("");
-    }
-  };
-
-  const handleGuestLogin = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      console.log("Attempting anonymous sign in...");
-      await signIn("anonymous");
-      console.log("Anonymous sign in successful");
-      const redirect = redirectAfterAuth || "/";
-      navigate(redirect);
-    } catch (error) {
-      console.error("Guest login error:", error);
-      console.error("Error details:", JSON.stringify(error, null, 2));
-      setError(`Failed to sign in as guest: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        // Auto-login after registration
+        const loginRes = await login({
+          email: form.email,
+          password: form.password,
+        });
+        setSuccessMessage(`SESSION_INITIALIZED // ${loginRes.user.name}`);
+        setTimeout(() => {
+          navigate("/dashboard");
+        }, 500);
+      } else {
+        const res = await login({
+          email: form.email,
+          password: form.password,
+        });
+        setSuccessMessage(`SESSION_INITIALIZED // ${res.user.name}`);
+        setTimeout(() => {
+          navigate("/dashboard");
+        }, 500);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "SYSTEM_ERROR";
+      setError(msg);
+    } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen bg-[#F4F4F0] flex flex-col">
+      <div className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md">
+          {/* Logo */}
+          <Link to="/" className="block text-center mb-8">
+            <h1 className="text-2xl font-black tracking-tighter text-black">
+              D3LTA<span className="text-[#00F0FF]">_</span>F0RK
+            </h1>
+          </Link>
 
-      
-      {/* Auth Content */}
-      <div className="flex-1 flex items-center justify-center">
-        <div className="flex items-center justify-center h-full flex-col">
-        <Card className="min-w-[350px] pb-0 border shadow-md">
-          {step === "signIn" ? (
-            <>
-              <CardHeader className="text-center">
-              <div className="flex justify-center">
-                    <img
-                      src={logo}
-                      alt="Lock Icon"
-                      width={64}
-                      height={64}
-                      className="rounded-lg mb-4 mt-4 cursor-pointer"
-                      onClick={() => navigate("/")}
-                    />
-                  </div>
-                <CardTitle className="text-xl">Get Started</CardTitle>
-                <CardDescription>
-                  Enter your email to log in or sign up
-                </CardDescription>
-              </CardHeader>
-              <form onSubmit={handleEmailSubmit}>
-                <CardContent>
-                  
-                  <div className="relative flex items-center gap-2">
-                    <div className="relative flex-1">
-                      <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        name="email"
-                        placeholder="name@example.com"
-                        type="email"
-                        className="pl-9"
-                        disabled={isLoading}
-                        required
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      variant="outline"
-                      size="icon"
-                      disabled={isLoading}
-                    >
-                      {isLoading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <ArrowRight className="h-4 w-4" />
-                      )}
-                    </Button>
-                  </div>
-                  {error && (
-                    <p className="mt-2 text-sm text-red-500">{error}</p>
-                  )}
-                  
-                  <div className="mt-4">
-                    <div className="relative">
-                      <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t" />
-                      </div>
-                      <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-background px-2 text-muted-foreground">
-                          Or
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-full mt-4"
-                      onClick={handleGuestLogin}
-                      disabled={isLoading}
-                    >
-                      <UserX className="mr-2 h-4 w-4" />
-                      Continue as Guest
-                    </Button>
-                  </div>
-                </CardContent>
-              </form>
-            </>
-          ) : (
-            <>
-              <CardHeader className="text-center mt-4">
-                <CardTitle>Check your email</CardTitle>
-                <CardDescription>
-                  We've sent a code to {step.email}
-                </CardDescription>
-              </CardHeader>
-              <form onSubmit={handleOtpSubmit}>
-                <CardContent className="pb-4">
-                  <input type="hidden" name="email" value={step.email} />
-                  <input type="hidden" name="code" value={otp} />
-
-                  <div className="flex justify-center">
-                    <InputOTP
-                      value={otp}
-                      onChange={setOtp}
-                      maxLength={6}
-                      disabled={isLoading}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && otp.length === 6 && !isLoading) {
-                          // Find the closest form and submit it
-                          const form = (e.target as HTMLElement).closest("form");
-                          if (form) {
-                            form.requestSubmit();
-                          }
-                        }
-                      }}
-                    >
-                      <InputOTPGroup>
-                        {Array.from({ length: 6 }).map((_, index) => (
-                          <InputOTPSlot key={index} index={index} />
-                        ))}
-                      </InputOTPGroup>
-                    </InputOTP>
-                  </div>
-                  {error && (
-                    <p className="mt-2 text-sm text-red-500 text-center">
-                      {error}
-                    </p>
-                  )}
-                  <p className="text-sm text-muted-foreground text-center mt-4">
-                    Didn't receive a code?{" "}
-                    <Button
-                      variant="link"
-                      className="p-0 h-auto"
-                      onClick={() => setStep("signIn")}
-                    >
-                      Try again
-                    </Button>
+          {/* Error Banner */}
+          {error && (
+            <div className="mb-6 border-4 border-[#FF1493] bg-[#FF1493]/10 p-4">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-[#FF1493] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-bold tracking-wider text-[#FF1493] font-mono">
+                    CRITICAL_ERROR
                   </p>
-                </CardContent>
-                <CardFooter className="flex-col gap-2">
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={isLoading || otp.length !== 6}
-                  >
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Verifying...
-                      </>
-                    ) : (
-                      <>
-                        Verify code
-                        <ArrowRight className="ml-2 h-4 w-4" />
-                      </>
-                    )}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setStep("signIn")}
-                    disabled={isLoading}
-                    className="w-full"
-                  >
-                    Use different email
-                  </Button>
-                </CardFooter>
-              </form>
-            </>
+                  <p className="text-xs font-mono text-black/70 mt-1">
+                    {"//"} {error}
+                  </p>
+                </div>
+              </div>
+            </div>
           )}
 
-          <div className="py-4 px-6 text-xs text-center text-muted-foreground bg-muted border-t rounded-b-lg">
-            Secured by{" "}
-            <a
-              href="https://freebuff.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-primary transition-colors"
-            >
-              freebuff.com
-            </a>
+          {/* Success Banner */}
+          {successMessage && (
+            <div className="mb-6 border-4 border-[#00FF66] bg-[#00FF66]/10 p-4">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="h-5 w-5 text-[#00FF66] shrink-0" />
+                <p className="text-xs font-mono text-black font-bold tracking-wider">
+                  {successMessage}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Auth Form Card */}
+          <div className="border-4 border-black bg-white">
+            {/* Tabs */}
+            <div className="flex border-b-4 border-black">
+              <button
+                onClick={() => { setMode("login"); setError(null); setSuccessMessage(null); }}
+                className={`flex-1 py-4 text-sm font-bold tracking-widest border-r-4 border-black transition-all ${
+                  mode === "login"
+                    ? "bg-[#00F0FF] text-black"
+                    : "bg-white text-black/40 hover:bg-[#00F0FF]/50"
+                }`}
+              >
+                <Lock className="h-4 w-4 inline-block mr-2" />
+                SIGN IN
+              </button>
+              <button
+                onClick={() => { setMode("register"); setError(null); setSuccessMessage(null); }}
+                className={`flex-1 py-4 text-sm font-bold tracking-widest transition-all ${
+                  mode === "register"
+                    ? "bg-[#00F0FF] text-black"
+                    : "bg-white text-black/40 hover:bg-[#00F0FF]/50"
+                }`}
+              >
+                <User className="h-4 w-4 inline-block mr-2" />
+                REGISTER
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
+              {/* Name (Register only) */}
+              {mode === "register" && (
+                <div>
+                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
+                    TEAM MEMBER NAME
+                  </label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30" />
+                    <input
+                      type="text"
+                      value={form.name}
+                      onChange={(e) => updateField("name", e.target.value)}
+                      placeholder="e.g. JANE DOE"
+                      className="w-full pl-10 pr-4 py-3 text-sm font-mono font-bold border-4 border-black bg-[#F4F4F0] text-black placeholder:text-black/20 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all"
+                      required={mode === "register"}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* GitHub Username (Register only) */}
+              {mode === "register" && (
+                <div>
+                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
+                    GITHUB USERNAME
+                  </label>
+                  <div className="relative">
+                    <Github className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30" />
+                    <input
+                      type="text"
+                      value={form.githubUsername}
+                      onChange={(e) => updateField("githubUsername", e.target.value)}
+                      placeholder="e.g. janedoe"
+                      className="w-full pl-10 pr-4 py-3 text-sm font-mono font-bold border-4 border-black bg-[#F4F4F0] text-black placeholder:text-black/20 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all"
+                      required={mode === "register"}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Email */}
+              <div>
+                <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
+                  EMAIL ADDRESS
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30" />
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => updateField("email", e.target.value)}
+                    placeholder="captain@d3lta.dev"
+                    className="w-full pl-10 pr-4 py-3 text-sm font-mono font-bold border-4 border-black bg-[#F4F4F0] text-black placeholder:text-black/20 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
+                  PASSWORD
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30" />
+                  <input
+                    type="password"
+                    value={form.password}
+                    onChange={(e) => updateField("password", e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-4 py-3 text-sm font-mono font-bold border-4 border-black bg-[#F4F4F0] text-black placeholder:text-black/20 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all"
+                    required
+                    minLength={6}
+                  />
+                </div>
+              </div>
+
+              {/* Submit */}
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full py-4 bg-[#00F0FF] text-black font-bold text-sm tracking-widest border-4 border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <span className="font-mono text-xs tracking-widest animate-pulse">
+                    {mode === "register" ? "COMPILING_PROFILE..." : "AUTHENTICATING..."}
+                  </span>
+                ) : (
+                  <>
+                    <Terminal className="h-5 w-5" />
+                    {mode === "register" ? "COMPILE PROFILE" : "INITIALIZE SESSION"}
+                    <ArrowRight className="h-5 w-5" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Legal footer */}
+            <div className="border-t-4 border-black py-4 px-6 bg-black">
+              <p className="text-[10px] font-mono text-white/40 tracking-widest text-center">
+                D3LTA F0RK // U18 OPEN-SOURCE HACKATHON
+              </p>
+            </div>
           </div>
-        </Card>
         </div>
       </div>
     </div>
-  );
-}
-
-export default function AuthPage(props: AuthProps) {
-  return (
-    <Suspense>
-      <Auth {...props} />
-    </Suspense>
   );
 }

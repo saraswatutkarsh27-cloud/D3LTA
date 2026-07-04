@@ -72,7 +72,7 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="/dashboard/submit" element={<SubmitProposal />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
-              <Route path="/auth" element={<AuthPage redirectAfterAuth="/dashboard" />} />
+              <Route path="/auth" element={<AuthPage />} />
             </Routes>
           </Suspense>
         </BrowserRouter>

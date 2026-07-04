@@ -83,5 +83,12 @@ export default defineConfig({
     hmr: {
       overlay: false,
     },
+    // Proxy /api requests to Next.js dev server (port 3000)
+    proxy: {
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
   },
 });

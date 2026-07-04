@@ -88,11 +88,42 @@
   }
   h1, h2, h3, h4 {
     font-family: 'Archivo Black', 'Impact', sans-serif;
+    font-weight: 900;
     text-transform: uppercase;
     letter-spacing: -0.02em;
+    line-height: 1;
   }
+  h1 { font-size: 2.5rem; }
+  h2 { font-size: 2rem; }
+  h3 { font-size: 1.5rem; }
+  h4 { font-size: 1.125rem; }
+
+  /* Input / textarea / select neobrutalist overrides */
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    border-radius: 0 !important;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  textarea:focus,
+  select:focus {
+    box-shadow: 4px 4px 0px 0px rgba(0,0,0,1) !important;
+    outline: none !important;
+  }
+
   button:not([disabled]),
   [role="button"]:not([disabled]) {
     cursor: pointer;
+  }
+
+  /* Remove all soft radius from the shadcn/ui components */
+  .rounded-md,
+  .rounded-lg,
+  .rounded-xl,
+  .rounded-sm,
+  .rounded,
+  [class*="rounded-"] {
+    border-radius: 0 !important;
   }
 }
