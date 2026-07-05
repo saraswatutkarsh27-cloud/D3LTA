@@ -11,12 +11,14 @@ export default function NotFound() {
 
       
       {/* Main Content */}
-      <div className="flex-1 flex flex-col items-center justify-center">
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#0A0A0C]">
         <div className="max-w-5xl mx-auto relative px-4">
-          <div className="flex items-center justify-center min-h-[200px]">
+          <div className="flex items-center justify-center min-h-[200px] border-2 border-white bg-[#141417] p-12 shadow-[8px_8px_0px_0px_#E60000]">
             <div className="text-center">
-              <h1 className="text-4xl font-bold text-gray-900 mb-4">404</h1>
-              <p className="text-lg text-gray-600">Page Not Found</p>
+              <h1 className="text-6xl font-extrabold text-white mb-4 tracking-tighter uppercase">404</h1>
+              <p className="text-sm font-mono text-[#71717A] uppercase tracking-widest">
+                // PAGE_NOT_FOUND
+              </p>
             </div>
           </div>
         </div>

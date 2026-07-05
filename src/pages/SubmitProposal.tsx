@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, FileText, Github, Terminal, Shield, Cpu, Eye } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, FileText, Github, Shield, Cpu, Eye } from "lucide-react";
 import { submitProposal } from "@/lib/api";
 
 interface FormData {
@@ -70,18 +70,18 @@ function SectionIndicator({ current, total }: { current: number; total: number }
       {Array.from({ length: total }).map((_, i) => (
         <div key={i} className="flex items-center gap-3">
           <div
-            className={`w-8 h-8 flex items-center justify-center border-4 text-xs font-bold font-mono transition-all ${
+            className={`w-8 h-8 flex items-center justify-center border-2 text-[10px] font-bold font-mono transition-all ${
               i <= current
-                ? "bg-[#00F0FF] text-black border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
-                : "bg-white text-black/30 border-black/30"
+                ? "bg-[#E60000] text-white border-[#E60000] shadow-[3px_3px_0px_0px_#FFFFFF]"
+                : "bg-[#141417] text-[#71717A] border-white/20"
             }`}
           >
             {i + 1}
           </div>
           {i < total - 1 && (
             <div
-              className={`h-1 w-8 sm:w-12 border-t-2 ${
-                i < current ? "border-black" : "border-black/20"
+              className={`h-[2px] w-8 sm:w-12 ${
+                i < current ? "bg-[#E60000]" : "bg-white/20"
               }`}
             />
           )}
@@ -194,20 +194,20 @@ export default function SubmitProposal() {
   if (submitted) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center">
-        <div className="border-4 border-[#00F0FF] bg-white p-10 sm:p-14">
-          <CheckCircle2 className="h-20 w-20 text-[#00F0FF] mx-auto mb-6" />
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tighter text-black mb-4">
+        <div className="border-2 border-[#E60000] bg-[#141417] p-10 sm:p-14 shadow-[8px_8px_0px_0px_#FFFFFF]">
+          <CheckCircle2 className="h-20 w-20 text-[#E60000] mx-auto mb-6" />
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tighter text-white mb-4 uppercase">
             PROPOSAL SUBMITTED
           </h1>
-          <p className="font-mono text-sm text-black/60 mb-2 max-w-md mx-auto">
+          <p className="font-mono text-xs text-[#71717A] mb-2 max-w-md mx-auto uppercase">
             Your Round 1 Blueprint has been received. The editorial board will review your submission within 72 hours.
           </p>
-          <p className="font-mono text-xs text-black/40 mb-8">
+          <p className="font-mono text-[10px] text-white/40 mb-8 uppercase">
             REFERENCE ID: {referenceId}
           </p>
           <button
             onClick={() => navigate("/dashboard")}
-            className="inline-flex items-center gap-3 px-8 py-4 bg-[#00F0FF] text-black font-bold text-sm tracking-widest border-4 border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all"
+            className="inline-flex items-center gap-3 px-8 py-4 bg-[#E60000] text-white font-bold text-[10px] tracking-widest border-2 border-[#E60000] hover:shadow-[8px_8px_0px_0px_#FFFFFF] transition-all font-mono uppercase"
           >
             <ArrowLeft className="h-5 w-5" />
             BACK TO DASHBOARD
@@ -220,14 +220,14 @@ export default function SubmitProposal() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
       {/* Page Header */}
-      <div className="mb-10">
-        <p className="text-[10px] font-mono text-black/40 tracking-widest mb-2">
+      <div className="mb-10 uppercase">
+        <p className="text-[10px] font-mono text-[#71717A] tracking-widest mb-2 uppercase">
           ROUND 1 // BLUEPRINT SUBMISSION
         </p>
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tighter text-black">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tighter text-white uppercase">
           PROPOSAL PORTAL
         </h1>
-        <p className="mt-3 text-sm font-mono text-black/60 max-w-xl">
+        <p className="mt-3 text-xs font-mono text-[#71717A] max-w-xl uppercase">
           Define your Next.js desktop system architecture. Each section builds
           the technical narrative for your delta fork.
         </p>
@@ -235,14 +235,14 @@ export default function SubmitProposal() {
 
       {/* API Submit Error */}
       {submitError && (
-        <div className="mb-8 border-4 border-[#FF1493] bg-[#FF1493]/10 p-4">
+        <div className="mb-8 border-2 border-[#E60000] bg-[#E60000]/10 p-4">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-[#FF1493] shrink-0 mt-0.5" />
+            <AlertTriangle className="h-5 w-5 text-[#E60000] shrink-0 mt-0.5" />
             <div>
-              <p className="text-xs font-bold tracking-wider text-[#FF1493] font-mono">
+              <p className="text-[10px] font-bold tracking-widest text-[#E60000] font-mono uppercase">
                 SUBMIT_ERROR
               </p>
-              <p className="text-xs font-mono text-black/70 mt-1">
+              <p className="text-xs font-mono text-[#E4E4E7] mt-1 uppercase">
                 {"//"} {submitError}
               </p>
             </div>
@@ -257,18 +257,18 @@ export default function SubmitProposal() {
 
           {/* Section 1 */}
           {currentSection === 0 && (
-            <div className="border-4 border-black bg-white p-6 sm:p-8">
+            <div className="border-2 border-white bg-[#141417] p-6 sm:p-8 shadow-[8px_8px_0px_0px_#E60000]">
               <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 border-4 border-black bg-[#00F0FF]">
-                  <Github className="h-5 w-5 text-black" />
+                <div className="p-2 border-2 border-white bg-[#0A0A0C]">
+                  <Github className="h-5 w-5 text-[#E60000]" />
                 </div>
-                <h2 className="text-base font-black tracking-tighter text-black">
+                <h2 className="text-base font-extrabold tracking-tighter text-white uppercase">
                   TARGET LINK & CORE SCOPE
                 </h2>
               </div>
               <div className="space-y-6">
                 <div>
-                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
+                  <label className="block text-[10px] font-bold tracking-widest text-[#71717A] mb-2 font-mono uppercase">
                     FORKED GITHUB REPOSITORY URL
                   </label>
                   <input
@@ -276,19 +276,19 @@ export default function SubmitProposal() {
                     value={formData.githubUrl}
                     onChange={(e) => updateField("githubUrl", e.target.value)}
                     placeholder="https://github.com/username/repository"
-                    className={`w-full px-4 py-3 text-sm font-mono font-bold border-4 bg-[#F4F4F0] text-black placeholder:text-black/30 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all ${
-                      errors.githubUrl ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black"
+                    className={`w-full px-4 py-3 text-xs font-mono font-bold border-2 bg-[#0A0A0C] text-white placeholder:text-[#71717A] focus:outline-none focus:shadow-[4px_4px_0px_0px_#E60000] transition-all ${
+                      errors.githubUrl ? "border-[#E60000]" : "border-white"
                     }`}
                   />
                   {errors.githubUrl && (
-                    <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono flex items-center gap-2">
+                    <p className="mt-2 text-[10px] font-bold tracking-widest text-[#E60000] font-mono flex items-center gap-2 uppercase">
                       <AlertTriangle className="h-3 w-3" />
                       {errors.githubUrl}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
+                  <label className="block text-[10px] font-bold tracking-widest text-[#71717A] mb-2 font-mono uppercase">
                     CORE SYSTEM LOGIC DESCRIPTION
                   </label>
                   <div className="relative">
@@ -297,16 +297,16 @@ export default function SubmitProposal() {
                       value={formData.coreLogic}
                       onChange={(e) => updateField("coreLogic", e.target.value)}
                       placeholder="Describe the primary function of your forked repository."
-                      className={`w-full px-4 py-3 text-sm font-mono leading-relaxed border-4 bg-[#F4F4F0] text-black placeholder:text-black/30 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all resize-y min-h-[160px] ${
-                        errors.coreLogic ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black"
+                      className={`w-full px-4 py-3 text-xs font-mono leading-relaxed border-2 bg-[#0A0A0C] text-white placeholder:text-[#71717A] focus:outline-none focus:shadow-[4px_4px_0px_0px_#E60000] transition-all resize-y min-h-[160px] uppercase ${
+                        errors.coreLogic ? "border-[#E60000]" : "border-white"
                       }`}
                     />
-                    <div className="absolute bottom-3 right-3 text-[10px] font-mono text-black/30 tracking-wider">
+                    <div className="absolute bottom-3 right-3 text-[10px] font-mono text-[#71717A] tracking-widest uppercase">
                       {formData.coreLogic.split("\n").length} LINES
                     </div>
                   </div>
                   {errors.coreLogic && (
-                    <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono flex items-center gap-2">
+                    <p className="mt-2 text-[10px] font-bold tracking-widest text-[#E60000] font-mono flex items-center gap-2 uppercase">
                       <AlertTriangle className="h-3 w-3" />
                       {errors.coreLogic}
                     </p>
@@ -318,18 +318,18 @@ export default function SubmitProposal() {
 
           {/* Section 2 */}
           {currentSection === 1 && (
-            <div className="border-4 border-black bg-white p-6 sm:p-8">
+            <div className="border-2 border-white bg-[#141417] p-6 sm:p-8 shadow-[8px_8px_0px_0px_#E60000]">
               <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 border-4 border-black bg-[#00F0FF]">
-                  <Cpu className="h-5 w-5 text-black" />
+                <div className="p-2 border-2 border-white bg-[#0A0A0C]">
+                  <Cpu className="h-5 w-5 text-[#E60000]" />
                 </div>
-                <h2 className="text-base font-black tracking-tighter text-black">
+                <h2 className="text-base font-extrabold tracking-tighter text-white uppercase">
                   ARCHITECTURAL ENHANCEMENTS & OS BRIDGE
                 </h2>
               </div>
               <div className="space-y-6">
                 <div>
-                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
+                  <label className="block text-[10px] font-bold tracking-widest text-[#71717A] mb-2 font-mono uppercase">
                     NATIVE DESKTOP FEATURES
                   </label>
                   <div className="relative">
@@ -338,23 +338,23 @@ export default function SubmitProposal() {
                       value={formData.nativeFeatures}
                       onChange={(e) => updateField("nativeFeatures", e.target.value)}
                       placeholder="Describe the desktop-specific features you will implement."
-                      className={`w-full px-4 py-3 text-sm font-mono leading-relaxed border-4 bg-[#F4F4F0] text-black placeholder:text-black/30 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all resize-y min-h-[160px] ${
-                        errors.nativeFeatures ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black"
+                      className={`w-full px-4 py-3 text-xs font-mono leading-relaxed border-2 bg-[#0A0A0C] text-white placeholder:text-[#71717A] focus:outline-none focus:shadow-[4px_4px_0px_0px_#E60000] transition-all resize-y min-h-[160px] uppercase ${
+                        errors.nativeFeatures ? "border-[#E60000]" : "border-white"
                       }`}
                     />
-                    <div className="absolute bottom-3 right-3 text-[10px] font-mono text-black/30 tracking-wider">
+                    <div className="absolute bottom-3 right-3 text-[10px] font-mono text-[#71717A] tracking-widest uppercase">
                       {formData.nativeFeatures.split("\n").length} LINES
                     </div>
                   </div>
                   {errors.nativeFeatures && (
-                    <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono flex items-center gap-2">
+                    <p className="mt-2 text-[10px] font-bold tracking-widest text-[#E60000] font-mono flex items-center gap-2 uppercase">
                       <AlertTriangle className="h-3 w-3" />
                       {errors.nativeFeatures}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold tracking-widest text-black/50 mb-2 font-mono">
+                  <label className="block text-[10px] font-bold tracking-widest text-[#71717A] mb-2 font-mono uppercase">
                     OS BRIDGE INTEGRATION PLAN
                   </label>
                   <div className="relative">
@@ -363,16 +363,16 @@ export default function SubmitProposal() {
                       value={formData.osBridges}
                       onChange={(e) => updateField("osBridges", e.target.value)}
                       placeholder="Explain how you will bridge the web UI with native OS capabilities."
-                      className={`w-full px-4 py-3 text-sm font-mono leading-relaxed border-4 bg-[#F4F4F0] text-black placeholder:text-black/30 focus:outline-none focus:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:bg-white transition-all resize-y min-h-[160px] ${
-                        errors.osBridges ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black"
+                      className={`w-full px-4 py-3 text-xs font-mono leading-relaxed border-2 bg-[#0A0A0C] text-white placeholder:text-[#71717A] focus:outline-none focus:shadow-[4px_4px_0px_0px_#E60000] transition-all resize-y min-h-[160px] uppercase ${
+                        errors.osBridges ? "border-[#E60000]" : "border-white"
                       }`}
                     />
-                    <div className="absolute bottom-3 right-3 text-[10px] font-mono text-black/30 tracking-wider">
+                    <div className="absolute bottom-3 right-3 text-[10px] font-mono text-[#71717A] tracking-widest uppercase">
                       {formData.osBridges.split("\n").length} LINES
                     </div>
                   </div>
                   {errors.osBridges && (
-                    <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono flex items-center gap-2">
+                    <p className="mt-2 text-[10px] font-bold tracking-widest text-[#E60000] font-mono flex items-center gap-2 uppercase">
                       <AlertTriangle className="h-3 w-3" />
                       {errors.osBridges}
                     </p>
@@ -384,49 +384,49 @@ export default function SubmitProposal() {
 
           {/* Section 3 */}
           {currentSection === 2 && (
-            <div className="border-4 border-black bg-white p-6 sm:p-8">
+            <div className="border-2 border-white bg-[#141417] p-6 sm:p-8 shadow-[8px_8px_0px_0px_#E60000]">
               <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 border-4 border-black bg-[#00F0FF]">
-                  <Shield className="h-5 w-5 text-black" />
+                <div className="p-2 border-2 border-white bg-[#0A0A0C]">
+                  <Shield className="h-5 w-5 text-[#E60000]" />
                 </div>
-                <h2 className="text-base font-black tracking-tighter text-black">
+                <h2 className="text-base font-extrabold tracking-tighter text-white uppercase">
                   VIBE CODING DECLARATION
                 </h2>
               </div>
               <div className="space-y-6">
-                <div className={`border-4 p-5 transition-all ${errors.acceptCommitRule ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"}`}>
+                <div className={`border-2 p-5 transition-all ${errors.acceptCommitRule ? "border-[#E60000] bg-[#E60000]/5" : "border-white hover:shadow-[4px_4px_0px_0px_#E60000]"}`}>
                   <label className="flex items-start gap-4 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formData.acceptCommitRule}
                       onChange={(e) => updateField("acceptCommitRule", e.target.checked)}
-                      className="mt-1 h-5 w-5 border-4 border-black bg-white checked:bg-[#00F0FF] focus:outline-none focus:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] accent-[#00F0FF]"
+                      className="mt-1 h-5 w-5 border-2 border-white bg-transparent checked:bg-[#E60000] focus:outline-none focus:shadow-[3px_3px_0px_0px_#E60000] accent-[#E60000]"
                     />
                     <div>
-                      <p className="text-sm font-bold tracking-tight text-black mb-1">COMMIT HISTORY INTEGRITY RULE</p>
-                      <p className="text-xs font-mono text-black/60 leading-relaxed">
+                      <p className="text-sm font-bold tracking-tight text-white mb-1 uppercase">COMMIT HISTORY INTEGRITY RULE</p>
+                      <p className="text-xs font-mono text-[#71717A] leading-relaxed uppercase">
                         I acknowledge that all code generation must happen transparently through iterative prompt workflows, evidenced by an active Git history.
                       </p>
                     </div>
                   </label>
-                  {errors.acceptCommitRule && <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono">! {errors.acceptCommitRule}</p>}
+                  {errors.acceptCommitRule && <p className="mt-2 text-[10px] font-bold tracking-widest text-[#E60000] font-mono uppercase">! {errors.acceptCommitRule}</p>}
                 </div>
-                <div className={`border-4 p-5 transition-all ${errors.acceptLiveReview ? "border-[#FF1493] bg-[#FF1493]/5" : "border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"}`}>
+                <div className={`border-2 p-5 transition-all ${errors.acceptLiveReview ? "border-[#E60000] bg-[#E60000]/5" : "border-white hover:shadow-[4px_4px_0px_0px_#E60000]"}`}>
                   <label className="flex items-start gap-4 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formData.acceptLiveReview}
                       onChange={(e) => updateField("acceptLiveReview", e.target.checked)}
-                      className="mt-1 h-5 w-5 border-4 border-black bg-white checked:bg-[#00F0FF] focus:outline-none focus:shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] accent-[#00F0FF]"
+                      className="mt-1 h-5 w-5 border-2 border-white bg-transparent checked:bg-[#E60000] focus:outline-none focus:shadow-[3px_3px_0px_0px_#E60000] accent-[#E60000]"
                     />
                     <div>
-                      <p className="text-sm font-bold tracking-tight text-black mb-1">LIVE COMPILER CODE REVIEW</p>
-                      <p className="text-xs font-mono text-black/60 leading-relaxed">
+                      <p className="text-sm font-bold tracking-tight text-white mb-1 uppercase">LIVE COMPILER CODE REVIEW</p>
+                      <p className="text-xs font-mono text-[#71717A] leading-relaxed uppercase">
                         I acknowledge that judges will run an unpredictable live code review of my submission.
                       </p>
                     </div>
                   </label>
-                  {errors.acceptLiveReview && <p className="mt-2 text-xs font-bold tracking-wider text-[#FF1493] font-mono">! {errors.acceptLiveReview}</p>}
+                  {errors.acceptLiveReview && <p className="mt-2 text-[10px] font-bold tracking-widest text-[#E60000] font-mono uppercase">! {errors.acceptLiveReview}</p>}
                 </div>
               </div>
             </div>
@@ -437,7 +437,7 @@ export default function SubmitProposal() {
             <button
               onClick={handleBack}
               disabled={currentSection === 0}
-              className="inline-flex items-center gap-2 px-6 py-3 text-sm font-bold tracking-widest border-4 border-black bg-white text-black hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 px-6 py-3 text-[10px] font-bold tracking-widest border-2 border-white bg-transparent text-white hover:bg-white hover:text-black transition-all disabled:opacity-30 disabled:cursor-not-allowed font-mono uppercase"
             >
               <ArrowLeft className="h-4 w-4" />
               BACK
@@ -445,7 +445,7 @@ export default function SubmitProposal() {
             {currentSection < 2 ? (
               <button
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-bold tracking-widest border-4 border-black bg-[#00F0FF] text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 text-[10px] font-bold tracking-widest border-2 border-white bg-[#E60000] text-white hover:shadow-[4px_4px_0px_0px_#FFFFFF] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all font-mono uppercase"
               >
                 NEXT <ArrowRight className="h-4 w-4" />
               </button>
@@ -453,10 +453,10 @@ export default function SubmitProposal() {
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-8 py-4 text-sm font-bold tracking-widest border-4 border-black bg-[#00F0FF] text-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-8 py-4 text-[10px] font-bold tracking-widest border-2 border-white bg-[#E60000] text-white hover:shadow-[4px_4px_0px_0px_#FFFFFF] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all disabled:opacity-50 font-mono uppercase"
               >
                 {submitting ? (
-                  <span className="font-mono text-xs animate-pulse">FILING...</span>
+                  <span className="font-mono text-[10px] animate-pulse">FILING...</span>
                 ) : (
                   <>
                     <CheckCircle2 className="h-5 w-5" />
@@ -473,7 +473,7 @@ export default function SubmitProposal() {
           <div className="lg:sticky lg:top-28">
             <button
               onClick={() => setShowPreview(!showPreview)}
-              className="w-full flex items-center justify-between p-4 text-sm font-bold tracking-widest border-4 border-black bg-white hover:bg-[#00F0FF] transition-all mb-4 lg:hidden"
+              className="w-full flex items-center justify-between p-4 text-[10px] font-bold tracking-widest border-2 border-white bg-[#141417] text-white hover:bg-[#E60000] transition-all mb-4 lg:hidden uppercase font-mono"
             >
               <span className="flex items-center gap-2">
                 <Eye className="h-4 w-4" />
@@ -481,13 +481,13 @@ export default function SubmitProposal() {
               </span>
             </button>
             <div className={`${showPreview ? "block" : "hidden"} lg:block`}>
-              <div className="border-4 border-black bg-white">
-                <div className="border-b-4 border-black px-5 py-4 flex items-center gap-3">
-                  <FileText className="h-5 w-5 text-black" />
-                  <h3 className="text-xs font-black tracking-tighter text-black">MARKDOWN OUTPUT PREVIEW</h3>
+              <div className="border-2 border-white bg-[#141417] shadow-[8px_8px_0px_0px_#FFFFFF]">
+                <div className="border-b-2 border-white px-5 py-4 flex items-center gap-3">
+                  <FileText className="h-5 w-5 text-white" />
+                  <h3 className="text-[10px] font-extrabold tracking-widest text-white uppercase">MARKDOWN OUTPUT PREVIEW</h3>
                 </div>
                 <div className="p-5">
-                  <pre className="text-xs font-mono leading-relaxed text-black/80 whitespace-pre-wrap overflow-x-auto max-h-[600px] overflow-y-auto">
+                  <pre className="text-[10px] font-mono leading-relaxed text-[#E4E4E7] whitespace-pre-wrap overflow-x-auto max-h-[600px] overflow-y-auto uppercase">
                     {markdownPreview}
                   </pre>
                 </div>

@@ -3,20 +3,20 @@ import { Link } from "react-router";
 
 function Hero() {
   return (
-    <section className="border-b-4 border-black">
+    <section className="border-b-2 border-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-32">
         <div className="max-w-5xl">
-          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black leading-[0.9] tracking-tighter text-black">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-extrabold leading-[0.9] tracking-tighter text-white uppercase">
             FORK THE
             <br />
             SOURCE.
             <br />
             ENGINEER
             <br />
-            <span className="text-[#00F0FF] inline-block mt-2">THE DELTA.</span>
+            <span className="text-[#E60000] inline-block mt-2">THE DELTA.</span>
           </h2>
 
-          <p className="mt-8 sm:mt-10 max-w-2xl text-base sm:text-lg leading-relaxed text-black/70 font-mono">
+          <p className="mt-8 sm:mt-10 max-w-2xl text-base sm:text-lg leading-relaxed text-[#71717A] font-mono uppercase">
             The ultimate U18 open-source hackathon challenge. Claim an open-source
             repository, break its constraints, and rebuild it into a powerful
             Next.js native desktop application.
@@ -25,14 +25,14 @@ function Hero() {
           <div className="mt-10 sm:mt-12 flex flex-col sm:flex-row gap-4">
             <Link
               to="/dashboard/submit"
-              className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#00F0FF] text-black font-bold text-sm sm:text-base tracking-widest border-4 border-black hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all"
+              className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#E60000] text-white font-bold text-xs tracking-widest border-2 border-[#E60000] hover:shadow-[8px_8px_0px_0px_#FFFFFF] active:shadow-none active:translate-x-[8px] active:translate-y-[8px] transition-all font-mono"
             >
               SUBMIT ROUND 1 PROPOSAL
               <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
             </Link>
             <Link
               to="/starter-kits"
-              className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-white text-black font-mono font-bold text-sm sm:text-base tracking-wider border-4 border-black hover:bg-black hover:text-white hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all"
+              className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-transparent text-white font-mono font-bold text-xs tracking-widest border-2 border-white hover:bg-white hover:text-black hover:shadow-[8px_8px_0px_0px_#E60000] active:shadow-none active:translate-x-[8px] active:translate-y-[8px] transition-all"
             >
               <BookOpen className="h-5 w-5" />
               EXPLORE STARTER KITS
@@ -46,44 +46,44 @@ function Hero() {
 
 function Formula() {
   const blocks = [
-    { label: "ORIGINAL OSS REPO", icon: GitFork, color: "bg-white" },
-    { label: "NEXT.JS UI SHELL", icon: Terminal, color: "bg-white" },
-    { label: "NATIVE DESKTOP WRAPPER", icon: Cpu, color: "bg-white" },
+    { label: "ORIGINAL OSS REPO", icon: GitFork },
+    { label: "NEXT.JS UI SHELL", icon: Terminal },
+    { label: "NATIVE DESKTOP WRAPPER", icon: Cpu },
   ];
 
   return (
-    <section id="concept" className="border-b-4 border-black bg-white">
+    <section id="concept" className="border-b-2 border-white bg-[#0A0A0C]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tighter text-black mb-4">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tighter text-white mb-4 uppercase">
           THE FORMULA
         </h2>
-        <p className="text-sm sm:text-base font-mono text-black/60 mb-10 max-w-xl">
+        <p className="text-xs font-mono text-[#71717A] mb-10 max-w-xl uppercase">
           The technical equation that defines every D3LTA F0RK submission.
         </p>
 
         <div className="flex flex-col lg:flex-row items-center gap-4 sm:gap-6">
           {blocks.map((block, i) => (
             <div key={block.label} className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full lg:w-auto">
-              <div className="w-full lg:w-64 h-32 sm:h-36 flex flex-col items-center justify-center gap-3 border-4 border-black bg-white hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-shadow">
-                <block.icon className="h-8 w-8 text-black" />
-                <span className="text-xs sm:text-sm font-bold text-center leading-tight px-2 tracking-wide">
+              <div className="w-full lg:w-64 h-32 sm:h-36 flex flex-col items-center justify-center gap-3 border-2 border-white bg-[#141417] hover:shadow-[8px_8px_0px_0px_#E60000] transition-all">
+                <block.icon className="h-8 w-8 text-white" />
+                <span className="text-xs font-bold text-center leading-tight px-2 tracking-wide font-mono text-white uppercase">
                   {block.label}
                 </span>
               </div>
               {i < blocks.length - 1 && (
-                <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 border-4 border-black bg-black text-white shrink-0">
+                <div className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 border-2 border-white bg-white text-black shrink-0">
                   <span className="text-lg sm:text-xl font-black font-mono">+</span>
                 </div>
               )}
             </div>
           ))}
           <div className="flex items-center gap-4 sm:gap-6 mt-2 lg:mt-0">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center border-4 border-black bg-black text-white shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center border-2 border-white bg-white text-black shrink-0">
               <span className="text-lg sm:text-xl font-black font-mono">=</span>
             </div>
-            <div className="w-full lg:w-72 h-32 sm:h-36 flex flex-col items-center justify-center gap-3 border-4 border-[#00F0FF] bg-[#00F0FF]/10 hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-shadow">
-              <Shield className="h-8 w-8 text-black" />
-              <span className="text-xs sm:text-sm font-bold text-center leading-tight px-2 tracking-wide">
+            <div className="w-full lg:w-72 h-32 sm:h-36 flex flex-col items-center justify-center gap-3 border-2 border-[#E60000] bg-[#141417] hover:shadow-[8px_8px_0px_0px_#FFFFFF] transition-all">
+              <Shield className="h-8 w-8 text-[#E60000]" />
+              <span className="text-xs font-bold text-center leading-tight px-2 tracking-wide font-mono text-white uppercase">
                 D3LTA F0RK SYSTEM
               </span>
             </div>
@@ -107,7 +107,7 @@ function Timeline() {
         "Declare your AI guardrails and tools",
       ],
       result: "Top teams advance to the finals",
-      color: "border-[#00F0FF]",
+      color: "border-[#E60000]",
     },
     {
       label: "PHASE 2",
@@ -120,17 +120,17 @@ function Timeline() {
         "Defend your codebase in front of live judges",
       ],
       result: "Winners are crowned on stage",
-      color: "border-black",
+      color: "border-white",
     },
   ];
 
   return (
-    <section id="timeline" className="border-b-4 border-black">
+    <section id="timeline" className="border-b-2 border-white bg-[#0A0A0C]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tighter text-black mb-4">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tighter text-white mb-4 uppercase">
           THE TWO-PHASE JOURNEY
         </h2>
-        <p className="text-sm sm:text-base font-mono text-black/60 mb-10 max-w-xl">
+        <p className="text-xs font-mono text-[#71717A] mb-10 max-w-xl uppercase">
           From blueprint to battle — two rounds to prove your engineering
           mastery.
         </p>
@@ -139,19 +139,19 @@ function Timeline() {
           {phases.map((phase) => (
             <div
               key={phase.label}
-              className={`border-4 ${phase.color} bg-white hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-shadow`}
+              className={`border-2 ${phase.color} bg-[#141417] hover:shadow-[8px_8px_0px_0px_#E60000] transition-all group`}
             >
               {/* Card Header */}
-              <div className="border-b-4 border-black px-6 py-4 flex items-center justify-between">
+              <div className="border-b-2 border-white px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-bold tracking-widest text-black/50">
+                  <span className="text-[10px] font-bold tracking-widest text-[#71717A] font-mono">
                     {phase.label}
                   </span>
-                  <h3 className="text-lg sm:text-xl font-black tracking-tighter text-black">
+                  <h3 className="text-lg sm:text-xl font-extrabold tracking-tighter text-white uppercase">
                     {phase.title}
                   </h3>
                 </div>
-                <span className="px-3 py-1 text-[10px] font-bold tracking-widest border-2 border-black bg-black text-white">
+                <span className="px-3 py-1 text-[10px] font-bold tracking-widest border-2 border-white bg-white text-black font-mono">
                   {phase.tag}
                 </span>
               </div>
@@ -161,8 +161,8 @@ function Timeline() {
                 <ul className="space-y-4">
                   {phase.details.map((detail) => (
                     <li key={detail} className="flex items-start gap-3">
-                      <span className="mt-0.5 h-2 w-2 bg-black shrink-0" />
-                      <span className="text-sm font-mono leading-relaxed text-black/80">
+                      <span className="mt-1.5 h-1.5 w-1.5 bg-[#E60000] shrink-0" />
+                      <span className="text-xs font-mono leading-relaxed text-[#E4E4E7] uppercase">
                         {detail}
                       </span>
                     </li>
@@ -171,8 +171,8 @@ function Timeline() {
               </div>
 
               {/* Card Footer */}
-              <div className="border-t-4 border-black px-6 py-3 bg-black">
-                <p className="text-xs font-bold tracking-wider text-white font-mono">
+              <div className="border-t-2 border-white px-6 py-3 bg-white">
+                <p className="text-[10px] font-bold tracking-wider text-black font-mono uppercase">
                   {">"} {phase.result}
                 </p>
               </div>
@@ -210,12 +210,12 @@ function Rules() {
   ];
 
   return (
-    <section id="rules" className="border-b-4 border-black bg-white">
+    <section id="rules" className="border-b-2 border-white bg-[#0A0A0C]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tighter text-black mb-4">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tighter text-white mb-4 uppercase">
           VIBE CODING GUARDRAILS
         </h2>
-        <p className="text-sm sm:text-base font-mono text-black/60 mb-10 max-w-xl">
+        <p className="text-xs font-mono text-[#71717A] mb-10 max-w-xl uppercase">
           The three laws of D3LTA F0RK. Break them and you&apos;re disqualified.
         </p>
 
@@ -223,28 +223,28 @@ function Rules() {
           {panels.map((panel) => (
             <div
               key={panel.title}
-              className="border-4 border-black bg-[#F4F4F0] hover:bg-white hover:shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all"
+              className="border-2 border-white bg-[#141417] hover:shadow-[8px_8px_0px_0px_#E60000] transition-all"
             >
               {/* Panel Header */}
-              <div className="border-b-4 border-black p-6 flex items-center gap-4">
-                <div className="p-3 border-4 border-black bg-white">
-                  <panel.icon className="h-6 w-6 text-black" />
+              <div className="border-b-2 border-white p-6 flex items-center gap-4">
+                <div className="p-3 border-2 border-white bg-[#0A0A0C]">
+                  <panel.icon className="h-6 w-6 text-[#E60000]" />
                 </div>
-                <h3 className="text-sm font-black tracking-tight leading-tight">
+                <h3 className="text-sm font-extrabold tracking-tight leading-tight text-white uppercase">
                   {panel.title}
                 </h3>
               </div>
 
               {/* Panel Body */}
               <div className="p-6">
-                <p className="text-sm font-mono leading-relaxed text-black/70">
+                <p className="text-xs font-mono leading-relaxed text-[#71717A] uppercase">
                   {panel.description}
                 </p>
               </div>
 
               {/* Panel Footer */}
-              <div className="border-t-4 border-black p-4 bg-black">
-                <p className="text-xs font-bold tracking-wider text-[#00F0FF] font-mono">
+              <div className="border-t-2 border-white p-4 bg-white">
+                <p className="text-[10px] font-bold tracking-wider text-black font-mono uppercase">
                   {"//"} {panel.rule}
                 </p>
               </div>
